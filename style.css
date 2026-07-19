@@ -1,0 +1,510 @@
+/* ==========================================================================
+   NEON GRID — Tic Tac Toe
+   Cyberpunk / glassmorphism theme
+   Palette:
+     --bg-void      : #08040f  (near-black violet background)
+     --neon-pink    : #ff2ec4
+     --neon-purple  : #9d4bff
+     --neon-blue    : #00e5ff
+     --neon-amber   : #ffd23f  (used sparingly for draws)
+   ========================================================================== */
+
+:root {
+  --bg-void: #08040f;
+  --bg-panel: rgba(20, 12, 36, 0.55);
+  --neon-pink: #ff2ec4;
+  --neon-purple: #9d4bff;
+  --neon-blue: #00e5ff;
+  --neon-amber: #ffd23f;
+  --text-main: #eae6f5;
+  --text-dim: #9a8fc0;
+
+  --font-display: "Orbitron", sans-serif;
+  --font-body: "Poppins", sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg-void);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   Ambient background: scanline grid + soft neon glows
+   ========================================================================== */
+
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(157, 75, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(157, 75, 255, 0.12) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(circle at 50% 30%, rgba(0,0,0,0.9) 0%, transparent 75%);
+  animation: gridDrift 18s linear infinite;
+  z-index: 0;
+}
+
+@keyframes gridDrift {
+  from { background-position: 0 0; }
+  to { background-position: 42px 84px; }
+}
+
+.bg-glow {
+  position: fixed;
+  width: 45vw;
+  height: 45vw;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.35;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bg-glow--pink {
+  background: var(--neon-pink);
+  top: -10%;
+  left: -10%;
+  animation: floatGlow 9s ease-in-out infinite alternate;
+}
+
+.bg-glow--blue {
+  background: var(--neon-blue);
+  bottom: -15%;
+  right: -10%;
+  animation: floatGlow 11s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes floatGlow {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(30px, 20px) scale(1.15); }
+}
+
+/* ==========================================================================
+   Layout shell
+   ========================================================================== */
+
+.app {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+  padding: 32px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+
+.app-header {
+  text-align: center;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(28px, 6vw, 42px);
+  letter-spacing: 2px;
+  color: var(--neon-blue);
+  text-shadow:
+    0 0 6px var(--neon-blue),
+    0 0 20px rgba(0, 229, 255, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.logo i {
+  font-size: 0.8em;
+  color: var(--neon-pink);
+  text-shadow: 0 0 10px var(--neon-pink);
+}
+
+.logo-accent {
+  color: var(--neon-pink);
+  text-shadow:
+    0 0 6px var(--neon-pink),
+    0 0 20px rgba(255, 46, 196, 0.6);
+}
+
+.tagline {
+  margin-top: 6px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  font-weight: 300;
+}
+
+/* ==========================================================================
+   Scoreboard
+   ========================================================================== */
+
+.scoreboard {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.score-card {
+  background: var(--bg-panel);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.score-card i {
+  font-size: 18px;
+  margin-bottom: 2px;
+}
+
+.score-card--x {
+  border-color: rgba(255, 46, 196, 0.35);
+  box-shadow: 0 0 18px rgba(255, 46, 196, 0.08) inset;
+}
+.score-card--x i { color: var(--neon-pink); text-shadow: 0 0 8px var(--neon-pink); }
+
+.score-card--o {
+  border-color: rgba(0, 229, 255, 0.35);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.08) inset;
+}
+.score-card--o i { color: var(--neon-blue); text-shadow: 0 0 8px var(--neon-blue); }
+
+.score-card--draw {
+  border-color: rgba(255, 210, 63, 0.35);
+  box-shadow: 0 0 18px rgba(255, 210, 63, 0.08) inset;
+}
+.score-card--draw i { color: var(--neon-amber); text-shadow: 0 0 8px var(--neon-amber); }
+
+.score-label {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.score-value {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* ==========================================================================
+   Turn indicator
+   ========================================================================== */
+
+.turn-indicator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--text-main);
+  background: var(--bg-panel);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 30px;
+  padding: 10px 20px;
+  backdrop-filter: blur(8px);
+}
+
+.turn-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  transition: all 0.3s ease;
+}
+
+.turn-dot--x.active {
+  background: var(--neon-pink);
+  box-shadow: 0 0 10px var(--neon-pink), 0 0 20px var(--neon-pink);
+}
+
+.turn-dot--o.active {
+  background: var(--neon-blue);
+  box-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+}
+
+/* ==========================================================================
+   Game board — glassmorphism with glowing border
+   ========================================================================== */
+
+.board-wrapper {
+  padding: 3px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple), var(--neon-blue));
+  box-shadow:
+    0 0 25px rgba(157, 75, 255, 0.45),
+    0 0 60px rgba(0, 229, 255, 0.15);
+  animation: borderPulse 4s ease-in-out infinite;
+}
+
+@keyframes borderPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.25); }
+}
+
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 14px;
+  width: min(90vw, 380px);
+  height: min(90vw, 380px);
+  background: rgba(14, 8, 26, 0.65);
+  backdrop-filter: blur(16px);
+  border-radius: 24px;
+}
+
+.cell {
+  position: relative;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 8vw, 52px);
+  color: var(--text-main);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  overflow: hidden;
+}
+
+.cell:hover:not(.filled):not(.locked) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--neon-purple);
+  box-shadow: 0 0 16px rgba(157, 75, 255, 0.5) inset, 0 0 10px rgba(157, 75, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+.cell:active:not(.filled):not(.locked) {
+  transform: translateY(0px) scale(0.97);
+}
+
+.cell.filled {
+  cursor: default;
+}
+
+.cell.locked {
+  cursor: not-allowed;
+}
+
+/* Mark styling */
+.cell .mark {
+  display: inline-block;
+  animation: markPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cell .mark--x {
+  color: var(--neon-pink);
+  text-shadow: 0 0 10px var(--neon-pink), 0 0 24px rgba(255, 46, 196, 0.7);
+}
+
+.cell .mark--o {
+  color: var(--neon-blue);
+  text-shadow: 0 0 10px var(--neon-blue), 0 0 24px rgba(0, 229, 255, 0.7);
+}
+
+@keyframes markPop {
+  0%   { transform: scale(0) rotate(-25deg); opacity: 0; }
+  70%  { transform: scale(1.15) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Winning cell highlight */
+.cell.winning {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--neon-amber);
+  animation: winPulse 1s ease-in-out infinite;
+}
+
+@keyframes winPulse {
+  0%, 100% { box-shadow: 0 0 14px rgba(255, 210, 63, 0.5) inset, 0 0 18px rgba(255, 210, 63, 0.5); }
+  50%      { box-shadow: 0 0 26px rgba(255, 210, 63, 0.9) inset, 0 0 34px rgba(255, 210, 63, 0.9); }
+}
+
+/* ==========================================================================
+   Controls
+   ========================================================================== */
+
+.controls {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+
+.btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  color: var(--bg-void);
+  border: none;
+  border-radius: 30px;
+  padding: 12px 24px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn--restart {
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.4);
+}
+
+.btn--newmatch {
+  background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+  box-shadow: 0 0 16px rgba(255, 46, 196, 0.4);
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 22px rgba(157, 75, 255, 0.5);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.app-footer {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+/* ==========================================================================
+   Result popup modal
+   ========================================================================== */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 2, 12, 0.75);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  z-index: 10;
+  padding: 20px;
+}
+
+.modal-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal {
+  background: linear-gradient(160deg, rgba(30, 16, 50, 0.9), rgba(14, 8, 26, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  padding: 40px 32px;
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(157, 75, 255, 0.5);
+  transform: scale(0.85) translateY(10px);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-overlay.show .modal {
+  transform: scale(1) translateY(0);
+}
+
+.modal-icon {
+  font-size: 40px;
+  color: var(--neon-amber);
+  text-shadow: 0 0 18px var(--neon-amber);
+  margin-bottom: 12px;
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+  color: var(--text-main);
+}
+
+.modal-subtitle {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 24px;
+}
+
+.modal-btn {
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 480px) {
+  .scoreboard {
+    gap: 8px;
+  }
+  .score-card {
+    padding: 10px 4px;
+  }
+  .score-value {
+    font-size: 20px;
+  }
+  .btn {
+    font-size: 13px;
+    padding: 10px 18px;
+  }
+}
+
+@media (min-width: 700px) {
+  .board {
+    width: 420px;
+    height: 420px;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .bg-grid, .bg-glow, .board-wrapper, .cell.winning, .cell .mark {
+    animation: none !important;
+  }
+}

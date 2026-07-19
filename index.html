@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEON GRID // Tic-Tac-Toe</title>
+
+  <!-- Google Fonts: Orbitron (headings/display) + Poppins (body text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Poppins:wght@300;400;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Font Awesome icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Animated cyberpunk grid background -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow--pink"></div>
+  <div class="bg-glow bg-glow--blue"></div>
+
+  <div class="app">
+
+    <!-- ===== HEADER ===== -->
+    <header class="app-header">
+      <h1 class="logo">
+        <i class="fa-solid fa-microchip"></i>
+        NEON<span class="logo-accent">GRID</span>
+      </h1>
+      <p class="tagline">// A Tic-Tac-Toe Interface From The Grid //</p>
+    </header>
+
+    <!-- ===== SCOREBOARD ===== -->
+    <section class="scoreboard" aria-label="Scoreboard">
+      <div class="score-card score-card--x">
+        <i class="fa-solid fa-xmark"></i>
+        <span class="score-label">Player X</span>
+        <span class="score-value" id="scoreX">0</span>
+      </div>
+
+      <div class="score-card score-card--draw">
+        <i class="fa-solid fa-handshake-simple"></i>
+        <span class="score-label">Draws</span>
+        <span class="score-value" id="scoreDraw">0</span>
+      </div>
+
+      <div class="score-card score-card--o">
+        <i class="fa-regular fa-circle"></i>
+        <span class="score-label">Player O</span>
+        <span class="score-value" id="scoreO">0</span>
+      </div>
+    </section>
+
+    <!-- ===== TURN INDICATOR ===== -->
+    <div class="turn-indicator" id="turnIndicator">
+      <span class="turn-dot turn-dot--x active" id="dotX"></span>
+      <span class="turn-text" id="turnText">PLAYER X'S TURN</span>
+      <span class="turn-dot turn-dot--o" id="dotO"></span>
+    </div>
+
+    <!-- ===== GAME BOARD ===== -->
+    <main class="board-wrapper">
+      <div class="board" id="board">
+        <button class="cell" data-index="0" aria-label="cell 1"></button>
+        <button class="cell" data-index="1" aria-label="cell 2"></button>
+        <button class="cell" data-index="2" aria-label="cell 3"></button>
+        <button class="cell" data-index="3" aria-label="cell 4"></button>
+        <button class="cell" data-index="4" aria-label="cell 5"></button>
+        <button class="cell" data-index="5" aria-label="cell 6"></button>
+        <button class="cell" data-index="6" aria-label="cell 7"></button>
+        <button class="cell" data-index="7" aria-label="cell 8"></button>
+        <button class="cell" data-index="8" aria-label="cell 9"></button>
+      </div>
+    </main>
+
+    <!-- ===== CONTROLS ===== -->
+    <section class="controls">
+      <button class="btn btn--restart" id="restartBtn">
+        <i class="fa-solid fa-rotate-right"></i> Restart Round
+      </button>
+      <button class="btn btn--newmatch" id="newMatchBtn">
+        <i class="fa-solid fa-power-off"></i> New Match
+      </button>
+    </section>
+
+    <footer class="app-footer">
+      <p>Prodigy InfoTech Web Development Internship — Task 03</p>
+    </footer>
+  </div>
+
+  <!-- ===== RESULT POPUP MODAL ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-icon" id="modalIcon">
+        <i class="fa-solid fa-trophy"></i>
+      </div>
+      <h2 class="modal-title" id="modalTitle">PLAYER X WINS</h2>
+      <p class="modal-subtitle" id="modalSubtitle">Three in a row on the grid.</p>
+      <button class="btn btn--restart modal-btn" id="modalCloseBtn">
+        <i class="fa-solid fa-rotate-right"></i> Play Again
+      </button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
